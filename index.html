@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mula Pavan Kumar · Console</title>
+<meta name="claude:search" content="A light, engineering-console style portfolio for an AI and ML engineer: a boot sequence, a live system-monitor hero with animated sparklines, projects listed as running services that expand, a commit-log experience timeline, a command palette and a working mini terminal. Template two of five, called Console.">
+<meta name="description" content="Mula Pavan Kumar, AI / ML Engineer and Software Engineer. Projects, experience, skills and contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, operational, a little playful.
+   IDEA: the portfolio is an ops console for a running system called Pavan.
+   PICTURE: a live monitor panel with ticking sparklines, services and a terminal.
+   COLOUR/TYPE: ice ground, deep ink, one hot pink for signal; Space Grotesk + Inter, Plex Mono for readouts.
+   LAYOUT: hero split into name and monitor, then panels on a fine grid. */
+:root{--bg:#dff1f7;--pan:#f4fbfd;--ink:#06222e;--mute:#4f6a76;--pink:#ff2e7e;--ok:#0aa37a;--line:rgba(6,34,46,.14);color-scheme:light}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0,transparent 30%,var(--bg) 80%);pointer-events:none;z-index:-1}
+a{color:inherit}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+/* boot */
+#boot{position:fixed;inset:0;z-index:100;background:var(--ink);color:#bfe9f5;font:14px/1.7 "IBM Plex Mono",monospace;padding:max(6vw,20px);overflow:hidden;transition:transform .9s cubic-bezier(.77,0,.18,1)}
+#boot.out{transform:translateY(-100%)}
+#boot .ok{color:#4ff0b5}#boot .pk{color:var(--pink)}
+#skip{position:absolute;right:20px;bottom:20px;background:none;border:1px solid #3a5866;color:#bfe9f5;padding:10px 16px;border-radius:8px;font:inherit;cursor:pointer;min-height:44px}
+/* nav */
+nav{position:sticky;top:0;z-index:40;background:rgba(223,241,247,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;height:64px;gap:18px}
+.logo{font:700 17px "Space Grotesk";text-decoration:none;display:flex;align-items:center;gap:10px}
+.led{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(10,163,122,.5);animation:led 1.8s infinite}
+@keyframes led{70%{box-shadow:0 0 0 9px rgba(10,163,122,0)}100%{box-shadow:0 0 0 0 rgba(10,163,122,0)}}
+nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{display:block;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:8px;color:var(--mute);transition:background .2s,color .2s}
+nav ul a:hover,nav ul a.act{background:var(--ink);color:#dff1f7}
+.snd{margin-left:8px}.kbd{border:1px solid var(--line);background:var(--pan);border-radius:8px;padding:8px 12px;font:13px "IBM Plex Mono";cursor:pointer;color:var(--mute);min-height:40px}
+@media(max-width:820px){nav ul{display:none}.snd{margin-left:auto}.snd #sndt{display:none}}@media(max-width:420px){.kbd{display:none}}
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,56px);align-items:center;min-height:calc(100svh - 64px);padding-block:40px}
+.hero h1{font-size:clamp(46px,7.2vw,104px);font-weight:700;letter-spacing:-.045em}
+.hero h1 span{display:block;overflow:hidden}
+.hero h1 span i{display:block;font-style:normal;transform:translateY(105%);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.on .hero h1 span i{transform:none}
+.hero h1 span:nth-child(2) i{transition-delay:.1s;color:var(--pink)}
+.hero .role{font:500 18px "IBM Plex Mono";margin:22px 0 12px;color:var(--ink)}
+.hero .role::after{content:"_";animation:blink 1s steps(1) infinite;color:var(--pink)}
+@keyframes blink{50%{opacity:0}}
+.hero p{max-width:54ch;color:var(--mute);font-size:17px;margin:0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:10px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;background:var(--pan);transition:transform .2s,box-shadow .2s,background .2s,color .2s;box-shadow:4px 4px 0 var(--ink)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.p{background:var(--pink);color:#fff;border-color:var(--ink)}
+.mon{background:var(--ink);color:#d7f1f9;border-radius:18px;padding:20px;box-shadow:0 30px 60px -20px rgba(6,34,46,.45);transform:perspective(1200px) rotateY(-6deg) rotateX(3deg) scale(.97);transition:transform .6s;opacity:0;translate:0 40px}
+.on .mon{opacity:1;translate:0 0;transition:transform .6s,opacity 1s .3s,translate 1s .3s}
+.mon:hover{transform:none}
+.mon-h{display:flex;gap:7px;align-items:center;margin-bottom:16px;font:13px "IBM Plex Mono";color:#7fa6b4}
+.mon-h b{width:11px;height:11px;border-radius:50%;background:#ff5f57}.mon-h b:nth-child(2){background:#febc2e}.mon-h b:nth-child(3){background:#28c840}
+.mon-h span{margin-left:auto}
+.mets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.met{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px}
+.met b{display:block;font:500 clamp(26px,3vw,34px)/1 "Space Grotesk";color:#fff}
+.met b em{font-style:normal;color:var(--pink);font-size:.6em;margin-left:2px}
+.met small{display:block;color:#8fb3c0;font-size:12.5px;line-height:1.35;margin-top:6px;min-height:2.7em}
+.met canvas{display:block;width:100%;height:34px;margin-top:8px}
+.logbox{margin-top:12px;background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px;font:12.5px/1.7 "IBM Plex Mono";height:118px;overflow:hidden;color:#9cc4d1}
+.logbox .ok{color:#4ff0b5}.logbox .pk{color:#ff7aab}
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:auto}.mon{transform:none}}
+/* sections */
+section{padding:clamp(64px,9vw,120px) 0}
+.sh{display:flex;align-items:baseline;gap:16px;margin-bottom:clamp(28px,4vw,48px);flex-wrap:wrap}
+.sh h2{font-size:clamp(32px,4.6vw,52px);letter-spacing:-.03em}
+.sh span{font:14px "IBM Plex Mono";color:var(--pink)}
+.panel{background:var(--pan);border:1.5px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink)}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+.about .panel{padding:clamp(22px,3vw,34px)}
+.intro{font-size:clamp(19px,1.9vw,23px);line-height:1.55;margin:0}
+.ablk{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+.ablk .panel{padding:22px}
+.ablk h3{font:500 14px "IBM Plex Mono";color:var(--pink);margin-bottom:10px}
+.ablk h3::before{content:"> "}
+.ablk p{margin:0;font-size:15px;color:#24414d}
+.kv dd.un{display:flex;gap:10px;align-items:center}.uni{width:44px;height:44px;object-fit:contain;flex:none;transition:transform .6s}.kv dd.un:hover .uni{transform:rotate(360deg)}.kv dd small{display:block;color:var(--mute);font-weight:400;font-size:13.5px}
+.idu{display:flex;align-items:center;gap:6px}.idu img{width:18px;height:18px;object-fit:contain}
+.kvp{margin-top:20px;padding:18px 22px!important}
+@media(max-width:1000px){.ablk{grid-template-columns:1fr}}@media(max-width:640px){.kv{grid-template-columns:auto 1fr}}
+/* id badge */
+.badgewrap{position:relative;padding-top:70px;perspective:900px}
+.lan{position:absolute;top:-10px;left:50%;width:14px;height:86px;margin-left:-7px;background:repeating-linear-gradient(180deg,var(--pink) 0 10px,#e01f69 10px 20px);border-radius:3px}
+.idc{position:relative;background:var(--pan);border:1.5px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:16px;transform-origin:50% -60px;animation:swing 5s ease-in-out infinite;transition:transform .2s}
+.idc.hold{animation:none}
+@keyframes swing{0%,100%{transform:rotate(2.2deg)}50%{transform:rotate(-2.2deg)}}
+.idc::before{content:"";position:absolute;top:10px;left:50%;width:46px;height:9px;margin-left:-23px;border-radius:9px;background:var(--bg);border:1.5px solid var(--ink)}
+.idh{display:flex;justify-content:space-between;font:12px "IBM Plex Mono";color:var(--mute);margin:18px 0 10px}
+.idh b{color:var(--ok);font-weight:500}
+.ph{position:relative;border-radius:12px;overflow:hidden;border:1.5px solid var(--ink);aspect-ratio:4/5;background:#fff}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter 1.2s .9s}
+.idc.in .ph img{filter:none}
+.ph::after{content:"";position:absolute;left:0;right:0;height:22%;top:-25%;background:linear-gradient(transparent,rgba(255,46,126,.45),transparent);border-bottom:2px solid var(--pink)}
+.idc.in .ph::after{animation:scan 1.6s ease-in-out 1}
+@keyframes scan{to{top:105%}}
+.stamp{position:absolute;right:10px;bottom:10px;font:600 12px "IBM Plex Mono";color:#fff;background:var(--ok);padding:4px 8px;border-radius:6px;transform:scale(0) rotate(-12deg);transition:transform .5s cubic-bezier(.3,1.8,.5,1) 1.7s}
+.idc.in .stamp{transform:scale(1) rotate(-6deg)}
+.idc h3{font-size:22px;margin:14px 0 2px}
+.idc .r{font-size:14px;color:var(--mute)}
+.bc{height:34px;margin-top:12px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 7px,transparent 7px 8px,var(--ink) 8px 9px,transparent 9px 12px);border-radius:3px}
+.idf{display:flex;justify-content:space-between;font:11.5px "IBM Plex Mono";color:var(--mute);margin-top:6px}
+@media(max-width:820px){.about{grid-template-columns:1fr}.badgewrap{max-width:320px;margin:0 auto}}
+/* sound toggle */
+.snd{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--pan);border-radius:8px;padding:8px 12px;font:13px "IBM Plex Mono";cursor:pointer;color:var(--mute);min-height:40px}
+.snd .eq{display:flex;gap:2px;align-items:flex-end;height:14px}
+.snd .eq i{width:3px;height:4px;background:currentColor;border-radius:1px}
+.snd[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.snd[aria-pressed=true] .eq i{animation:eq .8s ease-in-out infinite;background:var(--pink)}
+.snd .eq i:nth-child(2){animation-delay:.2s}.snd .eq i:nth-child(3){animation-delay:.4s}.snd .eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{50%{height:14px}}
+.navav{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1.5px solid var(--ink)}
+/* extras */
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--pink);z-index:60;width:0}
+#bgfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#glow{position:fixed;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(255,46,126,.12),transparent 65%);transform:translate(-50%,-50%);left:-600px;top:-600px;transition:left .25s ease-out,top .25s ease-out}
+.boot-ch{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;opacity:0;transform:translateY(10px);transition:all .5s}
+.boot-ch.show{opacity:1;transform:none}
+.boot-ch button{font:15px "IBM Plex Mono";padding:12px 20px;border-radius:10px;cursor:pointer;min-height:48px;border:1.5px solid #bfe9f5;background:transparent;color:#bfe9f5}
+.boot-ch button.pr{background:var(--pink);border-color:var(--pink);color:#fff}
+.boot-ch button:hover{transform:translateY(-2px)}
+.skg li{opacity:0;transform:translateY(8px) scale(.9)}
+.skg .in li{opacity:1;transform:none;transition:opacity .4s,transform .5s cubic-bezier(.3,1.6,.5,1),background .2s,color .2s}
+.row button{background:linear-gradient(90deg,var(--pan),var(--pan)) no-repeat 0 0/0% 100%}
+.row button:hover{background-size:100% 100%}
+.kv{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:10px 18px;font-size:15px;margin:0}
+.kv dt{font:13px "IBM Plex Mono";color:var(--mute);padding-top:2px}.kv dd{margin:0;font-weight:500}
+@media(max-width:820px){.about{grid-template-columns:1fr}}
+/* roles */
+.rolesg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:20px}
+.rolesg .panel{padding:24px;transition:transform .2s,box-shadow .2s}
+.rolesg .panel:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.rolesg .fit{font:12.5px "IBM Plex Mono";padding:3px 8px;border-radius:6px;background:var(--bg);display:inline-block}
+.rolesg .best .fit{background:var(--pink);color:#fff}
+.rolesg h3{font-size:22px;margin:12px 0 10px}
+.rolesg p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.rolesg ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font:13px "IBM Plex Mono"}
+.rolesg li::before{content:"✓ ";color:var(--ok)}
+/* commits */
+.git{position:relative}
+.commit{display:grid;grid-template-columns:40px 1fr;gap:16px;position:relative}
+.commit::before{content:"";position:absolute;left:19px;top:30px;bottom:-6px;width:2px;background:var(--ink);transform-origin:top;transform:scaleY(0);transition:transform 1s .3s}
+.commit.in::before{transform:scaleY(1)}.commit:last-child::before{display:none}
+.node{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--pan);display:grid;place-items:center;font:500 11px "IBM Plex Mono";z-index:1}
+.commit:first-child .node{background:var(--pink);color:#fff}
+.cbody{padding-bottom:40px}
+.chash{font:13px "IBM Plex Mono";color:var(--mute)}
+.chash b{color:var(--pink);font-weight:500}
+.commit h3{font-size:clamp(20px,2.2vw,26px);margin:4px 0 2px}
+.commit .org{font-weight:600}.commit .org small{font-weight:400;color:var(--mute)}
+.diff{margin:14px 0 0;padding:14px 16px;list-style:none;background:var(--pan);border:1.5px solid var(--ink);border-radius:12px;display:grid;gap:8px;max-width:88ch}
+.diff li{padding-left:22px;position:relative;font-size:15px}
+.diff li::before{content:"+";position:absolute;left:2px;color:var(--ok);font:600 15px "IBM Plex Mono"}
+/* services */
+.svc{border-top:1.5px solid var(--ink)}
+.row{border-bottom:1.5px solid var(--ink)}
+.row button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:22px 1.4fr 1fr auto 28px;gap:16px;align-items:center;padding:20px 8px;cursor:pointer;transition:background-size .4s cubic-bezier(.2,.8,.2,1),padding .25s}
+.row button:hover{padding-left:18px}
+.row button:focus-visible{outline:2px solid var(--pink)}
+.st{width:10px;height:10px;border-radius:50%;background:var(--ok);animation:led 2.2s infinite}
+.row h3{font-size:clamp(18px,2vw,22px)}
+.row .cat{font:13px "IBM Plex Mono";color:var(--mute)}
+.row .mt{font:13px "IBM Plex Mono";color:var(--pink);text-align:right}
+.pl{font:300 26px/1 "Space Grotesk";transition:transform .3s;text-align:center}
+.row.open .pl{transform:rotate(45deg)}
+.det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.row.open .det{grid-template-rows:1fr}
+.det>div{overflow:hidden}
+.det .in2{padding:0 8px 24px 46px;display:grid;grid-template-columns:1.5fr 1fr;gap:24px}
+.det p{margin:0;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-content:start}
+.tags span{font:12.5px "IBM Plex Mono";padding:4px 9px;border:1px solid var(--ink);border-radius:6px;background:var(--pan)}
+.lk{display:flex;gap:14px;margin-top:14px}.lk a{font-weight:600;color:var(--pink)}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.fbar button{font:13px "IBM Plex Mono";border:1.5px solid var(--ink);background:var(--pan);padding:8px 14px;border-radius:8px;cursor:pointer;min-height:40px;color:var(--ink)}
+.fbar button.on{background:var(--ink);color:var(--bg)}
+@media(max-width:720px){.row button{grid-template-columns:14px 1fr 28px}.row .cat,.row .mt{display:none}.det .in2{grid-template-columns:1fr;padding-left:8px}}
+/* skills */
+.skg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px}
+.skg .panel{padding:20px}
+.skg h3{font:500 14px "IBM Plex Mono";color:var(--pink);margin-bottom:12px}
+.skg ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.skg li{font-size:14px;padding:4px 10px;border-radius:6px;background:var(--bg);transition:background .2s,color .2s}
+.skg li:hover{background:var(--ink);color:var(--bg)}
+/* courses */
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.mods .panel{padding:24px}
+.mods h3{font-size:22px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.mods h3 small{font:13px "IBM Plex Mono";color:var(--mute)}
+.mods ol{margin:0;padding:0;list-style:none;counter-reset:c}
+.mods li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.mods li::before{counter-increment:c;content:"✓";width:22px;height:22px;flex:none;border-radius:6px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px;transform:scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.mods .in li::before{transform:scale(1)}
+@media(max-width:820px){.mods{grid-template-columns:1fr}}
+/* certs+lang */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.two .panel{padding:24px}
+.two h3{font-size:22px;margin-bottom:14px}
+.badge{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.badge i{flex:none;font:500 11px "IBM Plex Mono";padding:3px 7px;border-radius:5px;background:var(--pink);color:#fff;font-style:normal}
+.badge i.a{background:var(--ink)}
+.lg{margin-bottom:16px}.lg div{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}.lg div small{font:13px "IBM Plex Mono";color:var(--mute)}
+.bar{height:10px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--bg)}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--pink) 0 8px,#ff5c9b 8px 16px);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+/* terminal */
+.term{background:var(--ink);color:#cfeef7;border-radius:16px;padding:20px;font:14px/1.7 "IBM Plex Mono",monospace;box-shadow:6px 6px 0 var(--pink)}
+.term .out{max-height:280px;overflow:auto;white-space:pre-wrap}
+.term .out .pk{color:#ff7aab}.term .out .ok{color:#4ff0b5}
+.term form{display:flex;gap:10px;align-items:center;margin-top:6px}
+.term input{flex:1;background:transparent;border:0;color:#fff;font:16px "IBM Plex Mono";outline:none;min-height:40px}
+.contact{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:center}
+.contact h2{font-size:clamp(40px,6vw,76px);letter-spacing:-.04em}
+.contact h2 em{font-style:normal;color:var(--pink)}
+.cl2{margin:18px 0 0;font-size:17px;display:grid;gap:6px}
+@media(max-width:860px){.contact{grid-template-columns:1fr}}
+footer{border-top:1.5px solid var(--ink);padding:24px 0;font:13px "IBM Plex Mono";color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+/* palette */
+#pal{position:fixed;inset:0;z-index:80;background:rgba(6,34,46,.4);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding-top:14vh}
+#pal.show{display:flex}
+#pal .box{width:min(560px,92vw);background:var(--pan);border:1.5px solid var(--ink);border-radius:14px;box-shadow:8px 8px 0 var(--ink);overflow:hidden;animation:pop .25s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+#pal input{width:100%;border:0;border-bottom:1.5px solid var(--ink);padding:16px 18px;font:16px Inter;background:transparent;outline:none;color:var(--ink)}
+#pal ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+#pal li{padding:12px 14px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between}
+#pal li small{font:12px "IBM Plex Mono";color:var(--mute)}
+#pal li.sel{background:var(--ink);color:var(--bg)}#pal li.sel small{color:#9cc4d1}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.skg li{opacity:1;transform:none}.ph img{filter:none}.stamp{transform:none}#boot{display:none}.hero h1 span i{transform:none}.mon{opacity:1;translate:0}}
+</style>
+</head>
+<body>
+<div id="bar"></div><canvas id="bgfx" aria-hidden="true"></canvas><div id="glow"></div>
+<div id="boot"><div id="bl"></div><div class="boot-ch" id="bch"><button class="pr" id="ws">♪ Enter with sound</button><button id="wq">Enter silently</button></div><button id="skip">Skip ↵</button></div>
+<nav><div class="wrap"><a class="logo" href="#top"><img class="navav" id="navav" alt=""><span class="led"></span>pavan@portfolio</a>
+<ul id="nl"><li><a href="#about">about</a></li><li><a href="#roles">roles</a></li><li><a href="#experience">experience</a></li><li><a href="#projects">projects</a></li><li><a href="#skills">skills</a></li><li><a href="#courses">courses</a></li><li><a href="#contact">contact</a></li></ul>
+<button class="snd" id="snd" aria-pressed="false" aria-label="Toggle sound"><span class="eq"><i></i><i></i><i></i><i></i></span><span id="sndt">sound off</span></button><button class="kbd" id="kb">⌘K Jump</button></div></nav>
+
+<main id="top"><div class="wrap hero">
+<div><h1><span><i>Mula Pavan</i></span><span><i>Kumar</i></span></h1>
+<div class="role" id="role"></div><p id="tag"></p>
+<div class="cta"><a class="btn p" href="#projects">View services →</a><a class="btn" id="gh" target="_blank" rel="noopener">GitHub</a><a class="btn" id="li" target="_blank" rel="noopener">LinkedIn</a><a class="btn" id="cv" target="_blank" rel="noopener" hidden>Résumé</a></div></div>
+<div class="mon"><div class="mon-h"><b></b><b></b><b></b><span id="clock">uptime 00:00:00</span></div>
+<div class="mets" id="mets"></div><div class="logbox" id="log"></div></div>
+</div></main>
+
+<section id="about"><div class="wrap">
+<div class="sh rv"><h2>About</h2><span>cat README.md</span></div>
+<div class="about"><div class="badgewrap rv"><div class="lan"></div><div class="idc" id="idc"><div class="idh"><span>ID · MPK-2027</span><b>● ACTIVE</b></div><div class="ph"><img id="photo" alt="Photo of Mula Pavan Kumar"><span class="stamp">VERIFIED</span></div><h3>Mula Pavan Kumar</h3><div class="r">AI / ML · GenAI · Software Engineer</div><div class="bc"></div><div class="idf"><span class="idu"><img id="idlogo" alt="">VIT · SCOPE</span><span>ACCESS: ALL SYSTEMS</span></div></div></div>
+<div><div class="panel rv"><p class="intro" id="intro"></p></div><div class="ablk" id="ablk"></div><div class="panel rv kvp"><dl class="kv" id="kv"></dl></div></div></div></div></section>
+
+<section id="roles"><div class="wrap">
+<div class="sh rv"><h2>Roles I fit</h2><span>match --role</span></div><div class="rolesg" id="rolesg"></div></div></section>
+
+<section id="experience"><div class="wrap">
+<div class="sh rv"><h2>Experience</h2><span>git log --career</span></div>
+<div class="git" id="git"></div></div></section>
+
+<section id="projects"><div class="wrap">
+<div class="sh rv"><h2>Projects</h2><span id="pc"></span></div>
+<div class="fbar rv" id="fb"></div><div class="svc rv" id="svc"></div></div></section>
+
+<section id="skills"><div class="wrap">
+<div class="sh rv"><h2>Skills</h2><span>ls ./toolkit</span></div><div class="skg" id="skg"></div></div></section>
+
+<section id="courses"><div class="wrap">
+<div class="sh rv"><h2>Courses</h2><span>modules loaded</span></div><div class="mods" id="mods"></div></div></section>
+
+<section><div class="wrap two">
+<div class="panel rv"><h3>Certifications and awards</h3><div id="certs"></div></div>
+<div class="panel rv"><h3>Languages</h3><div id="langs"></div></div></div></section>
+
+<section id="contact"><div class="wrap contact">
+<div class="rv"><h2>Ping me.<br><em>I respond fast.</em></h2><div class="cl2" id="cl2"></div>
+<div class="cta" id="cta2"></div></div>
+<div class="term rv"><div class="out" id="tout"></div><form id="tf"><span style="color:#ff7aab">pavan ~ $</span><input id="ti" autocomplete="off" spellcheck="false" aria-label="Terminal command" placeholder="type help"></form></div>
+</div></section>
+<footer><div class="wrap"><span id="fn"></span><span>all systems operational</span></div></footer>
+
+<div id="pal" role="dialog" aria-label="Jump to"><div class="box"><input id="pi" placeholder="Jump to a section or project…"><ul id="pul"></ul></div></div>
+
+<script>window.P={"name": "Mula Pavan Kumar", "first": "Pavan", "role": "AI / ML Engineer · Software Engineer", "tagline": "I build production-style AI systems end to end: RAG pipelines, LLM agents, Text-to-SQL and time-series anomaly detection.", "summary": "Final-year B.Tech Computer Science student at SCOPE, VIT (Amaravati Campus), AP, who builds production-style AI systems end to end: RAG pipelines, LLM agents with function calling, Text-to-SQL and time-series anomaly detection. As an AI Engineer intern at Crozent Techlabs, I built the AI core of two systems that reached 100% retrieval recall and 100% incident detection on held-out tests. Founder of MediPlate.", "links": {"email": "mulapavankumar12@gmail.com", "github": "https://github.com/MulaPavanKumar12", "linkedin": "https://www.linkedin.com/in/mulapavankumar/", "resume": "", "phone": "+91 81214 66309", "tel": "+918121466309"}, "stats": [{"value": 100, "suffix": "%", "label": "retrieval recall on a 58-question Text-to-SQL benchmark"}, {"value": 42, "suffix": "/42", "label": "incidents caught on unseen data, 1-min median detection"}, {"value": 318, "suffix": "+", "label": "automated tests shipped across two AI systems"}, {"value": 13, "suffix": "", "label": "public projects on GitHub"}], "education": {"school": "VIT (Amaravati Campus), AP", "campus": "Andhra Pradesh", "degree": "B.Tech in Computer Science and Engineering · Final year", "years": "2023 – 2027", "dept": "SCOPE · School of Computer Science and Engineering", "logo": "vit-logo.png"}, "experience": [{"role": "Founder", "org": "MediPlate", "note": "Academic project and early-stage startup, pre-launch", "dates": "Aug 2026 – Present", "link": "https://github.com/mediplate/mediplate", "points": ["Started MediPlate and lead it from idea to launch, owning product planning and direction; designed the web architecture and built the front-end UI.", "Submitted research papers on MediPlate to the 8th International Conference on Artificial Intelligence and Speech Technology and the Journal of Intelligent Decision Making and Information Science (publication in progress)."]}, {"role": "AI Engineer Intern", "org": "Crozent Techlabs Pvt. Ltd.", "note": "Noida (Remote)", "dates": "Jun 2026 – Aug 2026", "link": "", "points": ["Natural-Language Business Data Assistant: built a Text-to-SQL chat assistant that answers business questions over PostgreSQL as text, tables and auto-selected charts, with self-repair on database errors.", "Designed hybrid schema retrieval (ChromaDB embeddings + BM25 + foreign-key join-path search) reaching 100% retrieval recall on a 58-question benchmark at 26–122 ms overhead.", "Wrote a provider-neutral LLM layer (Claude, OpenAI, Ollama) and a function-calling agent that requires human confirmation before any data change; 232 automated tests passing.", "AI Ops Copilot: built a hybrid anomaly detector fusing a seasonal Z-score baseline, Isolation Forest and a PyTorch LSTM autoencoder; caught 42/42 incidents on unseen data with a 1-minute median time-to-detect.", "Cut false alarms from 32.7 to 5.7 per day through threshold-normalised score fusion, and built a RAG root-cause engine over 180 post-mortems and 10 runbooks that found the exact cause for 97.7% of incidents in about 0.2 s.", "Shipped with FastAPI, Docker Compose (7 services), GitHub Actions CI and 86 automated tests."]}, {"role": "Business Analytics Intern", "org": "Lambent Pvt. Ltd.", "note": "", "dates": "Oct 2025 – Apr 2026", "link": "", "points": ["Cleaned and analyzed 103,000+ Old Ira ride records using Python and SQL, then developed a Power BI dashboard covering ride success rates (62%) and total revenue (Rs.35M) across 10 analytical queries.", "Analyzed 1,324 British Airways customer reviews in Excel using pivot tables and VLOOKUP-based country mapping to build a CSAT dashboard, identifying a 43% recommendation rate and key drivers of dissatisfaction."]}, {"role": "Web Development Contributor", "org": "GirlScript Summer of Code (GSSoC)", "note": "Open source", "dates": "Oct 2025 – Jan 2026", "link": "", "points": ["Contributed to open-source web development projects by resolving assigned issues and implementing features through merged pull requests.", "Collaborated with project maintainers and fellow contributors, incorporating code review feedback as part of a distributed development team."]}], "projects": [{"name": "Business Data Assistant", "repo": "business-data-assistant", "cat": "AI / ML", "featured": true, "desc": "Ask company data questions in plain English and get safe SQL, tables and charts. Text-to-SQL with schema RAG, an LLM function-calling agent over internal APIs, and defence-in-depth guardrails: read-only DB role, sqlglot validation, RBAC, prompt-injection detection and a full audit log.", "metric": "100% retrieval recall · 232 tests", "tech": ["Python", "FastAPI", "PostgreSQL", "ChromaDB", "Claude / OpenAI / Ollama", "Streamlit", "Docker"]}, {"name": "AI Ops Copilot", "repo": "ai-ops-copilot", "cat": "AI / ML", "featured": true, "desc": "An AI monitoring assistant for a server fleet. Detects operational and security anomalies with a z-score baseline, Isolation Forest, an LSTM autoencoder and security rules, explains root causes with a RAG-grounded LLM agent, and alerts to Slack, email and a dashboard.", "metric": "42/42 incidents · 97.7% exact root cause", "tech": ["Python", "PyTorch", "scikit-learn", "RAG", "FastAPI", "Docker Compose", "GitHub Actions"]}, {"name": "Intelligent Incident Auto-Remediation", "repo": "intelligent-incident-auto-remediation", "cat": "Full-stack", "featured": true, "desc": "A reliability platform that detects unhealthy services, opens and prioritises incidents, runs bounded automated remediation, verifies recovery and escalates what stays broken.", "metric": "Detect → remediate → verify", "tech": ["Java 17", "Spring Boot", "React", "TypeScript", "Docker", "GitHub Actions"]}, {"name": "OpsFlow", "repo": "opsflow-internal-operations-platform", "cat": "Full-stack", "featured": true, "desc": "An internal operations platform that moves requests through approval, assignment and automated fulfillment, with role-based access, an audit trail, a metrics API and retry-safe handling of simulated GitHub and Jira integrations.", "metric": "RBAC · audit trail · retries", "tech": ["Java", "Spring Boot", "React", "TypeScript", "SQL", "Docker"]}, {"name": "Fraud Detection AI", "repo": "fraud-detection-ai", "cat": "AI / ML", "featured": true, "desc": "A class-weighted neural network trained on the Kaggle credit card fraud dataset, served through FastAPI, with a React dashboard for precision, recall, F1, ROC-AUC, a confusion matrix and an adjustable decision threshold.", "metric": "Imbalanced-class deep learning", "tech": ["TensorFlow / Keras", "scikit-learn", "FastAPI", "React", "Tailwind", "Docker"]}, {"name": "Research Paper Summarizer", "repo": "research-paper-summarizer", "cat": "GenAI", "featured": true, "desc": "Upload a paper PDF and get a summary, key contributions, limitations, future work and an auto-generated quiz, plus grounded Q&A. Runs locally on Hugging Face models or on OpenAI and Anthropic.", "metric": "RAG over research PDFs", "tech": ["Python", "LangChain", "FAISS", "Hugging Face", "FastAPI"]}, {"name": "Document Summary Assistant", "repo": "document-summary-assistant", "cat": "GenAI", "featured": false, "live": "https://document-summary-assistant-e3vy.onrender.com", "desc": "Takes a PDF or scanned image, extracts text with pdfplumber and a Tesseract OCR fallback, and produces short, medium or long LexRank summaries with key points highlighted.", "metric": "Live demo", "tech": ["Python", "Flask", "Tesseract OCR", "sumy", "JavaScript"]}, {"name": "SleepSense AI", "repo": "sleepsense-ai", "cat": "Health AI", "featured": false, "desc": "Predicts a daily sleep-quality score from lifestyle, health and environment data, then gives food and lifestyle recommendations, an analytics dashboard, an AI sleep coach and a downloadable PDF report.", "metric": "Explainable scoring engine", "tech": ["React", "Tailwind", "Recharts", "FastAPI", "PostgreSQL", "JWT"]}, {"name": "Nutrition AI", "repo": "nutrition-ai", "cat": "Health AI", "featured": false, "desc": "Upload a food photo or pick foods from a list to get calories, protein, fat and carbs, then generate a full day's meal plan around a calorie target. Claude vision identifies the food.", "metric": "Vision + meal planning", "tech": ["React", "Tailwind", "FastAPI", "Claude API", "Docker"]}, {"name": "Diabetes Report & Diet Planner", "repo": "diabetes-report-diet-planner", "cat": "Health AI", "featured": false, "desc": "Reads an uploaded lab report to extract glucose, HbA1c, cholesterol and blood pressure, computes macro targets deterministically, and builds a personalised diet plan with medication reminders.", "metric": "LLM extraction from lab reports", "tech": ["Node.js", "Express", "Gemini API", "pdf-parse", "JavaScript"]}, {"name": "Diabetes Risk & Lifestyle Advisor", "repo": "diabetes-lifestyle-advisor", "cat": "Health AI", "featured": false, "desc": "Point-based diabetes risk screening modelled on public tools, AI-generated diet and exercise plans, a BMI calculator, a calorie tracker and a health dashboard, with safety prompts baked in.", "metric": "Screening + AI plans", "tech": ["Node.js", "Express", "Gemini API", "JavaScript"]}, {"name": "AI Study Assistant", "repo": "ai-study-assistant", "cat": "GenAI", "featured": false, "desc": "Upload notes as PDF or text to get structured summaries, interactive flashcards, auto-graded quizzes with explanations, and chat grounded strictly in your notes.", "metric": "Summaries · flashcards · quizzes", "tech": ["Node.js", "Express", "Gemini API", "pdf-parse", "JavaScript"]}, {"name": "Smart Email Assistant", "repo": "smart-email-assistant", "cat": "GenAI", "featured": false, "desc": "Generates professional emails from bullet points, rewrites on instruction, fixes grammar, changes tone and summarises long threads into key points and action items.", "metric": "Prompt-engineered NLP tool", "tech": ["Node.js", "Express", "Gemini API", "JavaScript"]}], "skills": [{"group": "Languages", "items": ["Python", "Java", "SQL", "JavaScript", "TypeScript", "C++", "R"]}, {"group": "AI / ML & GenAI", "items": ["PyTorch", "TensorFlow", "scikit-learn", "XGBoost", "Hugging Face Transformers", "LangChain", "RAG", "LLM agents", "ChromaDB", "FAISS", "NumPy", "pandas"]}, {"group": "Backend & Databases", "items": ["FastAPI", "Spring Boot", "Node.js", "Express", "Next.js", "React.js", "PostgreSQL", "MongoDB"]}, {"group": "Cloud, DevOps & Testing", "items": ["AWS", "Oracle Cloud (OCI)", "Docker", "GitHub Actions", "Git", "PyTest", "JUnit"]}, {"group": "Core CS", "items": ["Data Structures and Algorithms", "OOP", "Operating Systems", "Computer Networks", "System Design"]}], "courses": {"core": ["Software Engineering", "Theory of Computation", "Database Management Systems", "Operating Systems", "Computer Networks", "Design and Analysis of Algorithms", "Web Technologies", "Digital Logic Design", "Computer Organization and Architecture", "Discrete Mathematical Structures"], "elective": ["Soft Computing", "Information Theory and Coding", "Artificial Intelligence", "Introduction to Machine Learning", "Natural Language Processing", "Applications of Artificial Intelligence"]}, "certs": ["Oracle OCI Generative AI Professional", "Oracle OCI Foundations Associate", "AWS Academy Graduate – Cloud Architecting", "AWS Academy Graduate – Cloud Foundations"], "awards": ["Top 3 team, CSI Radiothon 2026", "Top 10 of 50 teams, Zennoviato 2025 Hackathon"], "languages": [{"name": "Telugu", "level": "Fluent", "pct": 100}, {"name": "English", "level": "Fluent", "pct": 100}, {"name": "Hindi", "level": "Fluent", "pct": 100}, {"name": "Spanish", "level": "Basic", "pct": 30}], "roles": [{"title": "AI / ML Engineer", "fit": "Best fit", "text": "I take models from data to deployment. I built a hybrid anomaly detector that fuses a seasonal Z-score baseline, Isolation Forest and a PyTorch LSTM autoencoder, catching 42 of 42 incidents on unseen data, and a class-weighted neural network for credit-card fraud with a live threshold dashboard. My RAG pipelines are measured, not guessed: recall, latency and root-cause accuracy are all benchmarked.", "proof": ["LSTM autoencoder + Isolation Forest", "Fraud detection with TensorFlow", "RAG pipelines with evaluation sets"]}, {"title": "GenAI / LLM Engineer", "fit": "Best fit", "text": "I design LLM systems that are safe enough to trust with real data. My Text-to-SQL assistant combines ChromaDB embeddings, BM25 and foreign-key join-path search for 100% schema retrieval recall, and its function-calling agent asks a human before any write. I work across Claude, OpenAI and local Ollama models with LangChain and FAISS, and I hold the Oracle OCI Generative AI Professional certification.", "proof": ["LLM agents with function calling", "Text-to-SQL with hybrid retrieval", "LangChain, ChromaDB, FAISS · OCI GenAI certified"]}, {"title": "Software Engineer (Backend / Full-stack)", "fit": "Best fit", "text": "I ship complete products, not notebooks. I build APIs in FastAPI and Spring Boot, front ends in React and TypeScript, and wire them together with SQL, Docker and CI. OpsFlow moves requests through approval and automated fulfillment with role-based access and an audit trail, and my incident platform detects, remediates and verifies recovery on its own.", "proof": ["FastAPI · Spring Boot · Node.js", "React · TypeScript dashboards", "OpsFlow and auto-remediation platform"]}, {"title": "Data Scientist / Data Analyst", "fit": "Also a good fit", "text": "At Lambent I cleaned and analysed 103,000+ ride records with Python and SQL and turned them into a Power BI dashboard on ride success and revenue, then built an Excel CSAT dashboard from 1,324 airline reviews that surfaced the drivers of dissatisfaction. I like questions that end in a decision.", "proof": ["Python · SQL · pandas", "Power BI and Excel dashboards", "103K+ records analysed"]}, {"title": "MLOps / AI Platform Engineer", "fit": "Also a good fit", "text": "I care about what happens after the demo. My systems ship with Docker Compose (up to seven services), GitHub Actions CI and large automated test suites, 318+ tests across two AI projects, and I'm certified on AWS and Oracle Cloud. Models get validation splits, thresholds get tuned, and regressions get caught before release.", "proof": ["Docker Compose · GitHub Actions", "AWS and OCI certified", "318+ automated tests"]}, {"title": "Business / Product Analyst (AI products)", "fit": "Also a good fit", "text": "As founder of MediPlate I own product planning and direction from idea to launch, and I've built analytics dashboards that translate data into product calls. I can sit between users, data and engineers, and turn a fuzzy problem into a scoped AI feature with metrics that prove it works.", "proof": ["Founder, MediPlate", "Analytics dashboards", "Product planning to launch"]}], "photo": "photo.jpg", "about": {"intro": "Hi, I'm Pavan, a final-year Computer Science and Engineering student at SCOPE, VIT (Amaravati Campus), AP. I like the moment an idea stops being a notebook and becomes something a real person can use. That is why most of what I build ships with an API, a UI, tests and a Dockerfile, not just a model.", "blocks": [{"k": "My aim", "v": "To build AI products that people can trust with real decisions: systems that are measured, explain themselves, and ask a human before doing anything risky. I want to grow into an engineer who owns a product end to end, from the data and the model to the interface someone actually touches."}, {"k": "What I want to change", "v": "Too much AI stops at the demo. I want to close that gap, especially in healthcare and everyday business work, where a clear answer matters more than a clever one. MediPlate and my health tools started from that idea: make good guidance simple and reachable for people who are not technical."}, {"k": "How I design", "v": "I care how things feel, not only how they work. Clean layouts, honest numbers, fast feedback and small details like motion and sound make complex systems feel calm. This portfolio is built the same way: a console for a system that is always learning."}]}, "preview": false};</script>
+<script>
+{
+const P=window.P,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GH='https://github.com/MulaPavanKumar12/',RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#tag').textContent=P.tagline;$('#gh').href=P.links.github;$('#li').href=P.links.linkedin;
+if(P.links.resume&&!P.preview){$('#cv').href=P.links.resume;$('#cv').hidden=false}
+$('#intro').textContent=P.about.intro;
+$('#ablk').innerHTML=P.about.blocks.map(b=>`<div class="panel rv"><h3>${esc(b.k)}</h3><p>${esc(b.v)}</p></div>`).join('');
+$('#photo').src=P.photo;if(P.education.logo)$('#idlogo').src=P.education.logo;else $('#idlogo').remove();$('#navav').src=P.photo;
+const E=P.education,logo=E.logo?`<img class="uni" src="${esc(E.logo)}" alt="VIT logo">`:'';
+$('#kv').innerHTML=[['university',logo+'<span>'+esc(E.school)+'</span>',1],['school',E.dept],['degree',E.degree],['years',E.years],['speaks',P.languages.map(l=>l.name).join(', ')],['status','Open to roles']].map(([k,v,raw])=>`<dt>${k}</dt><dd${raw?' class="un"':''}>${raw?v:esc(v)}</dd>`).join('');
+$('#mets').innerHTML=P.stats.map((s,i)=>`<div class="met"><b data-n="${s.value}">0<em>${esc(s.suffix)}</em></b><small>${esc(s.label)}</small><canvas data-i="${i}"></canvas></div>`).join('');
+$('#rolesg').innerHTML=P.roles.map(r=>`<div class="panel rv${r.fit==='Best fit'?' best':''}"><span class="fit">${esc(r.fit)}</span><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p><ul>${r.proof.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+const hash=()=>Math.random().toString(16).slice(2,9);
+$('#git').innerHTML=P.experience.map((j,i)=>`<div class="commit rv"><div class="node">${i?'':'HEAD'}</div><div class="cbody"><div class="chash"><b>${hash()}</b> · ${esc(j.dates)}</div><h3>${esc(j.role)}</h3><div class="org">${esc(j.org)} ${j.note?`<small>· ${esc(j.note)}</small>`:''}</div><ul class="diff">${j.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div></div>`).join('');
+$('#pc').textContent=P.projects.length+' services running';
+const cats=['all',...new Set(P.projects.map(p=>p.cat))];
+$('#fb').innerHTML=cats.map((c,i)=>`<button class="${i?'':'on'}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+$('#svc').innerHTML=P.projects.map((p,i)=>`<div class="row" data-c="${esc(p.cat)}" id="p-${esc(p.repo)}"><button aria-expanded="false"><span class="st"></span><h3>${esc(p.name)}</h3><span class="cat">${esc(p.cat)}</span><span class="mt">${esc(p.metric)}</span><span class="pl">+</span></button><div class="det"><div><div class="in2"><div><p>${esc(p.desc)}</p><div class="lk"><a href="${GH+esc(p.repo)}" target="_blank" rel="noopener">Source ↗</a>${p.live?`<a href="${esc(p.live)}" target="_blank" rel="noopener">Live demo ↗</a>`:''}</div></div><div class="tags">${p.tech.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></div></div></div>`).join('');
+$('#skg').innerHTML=P.skills.map(g=>`<div class="panel rv"><h3>${esc(g.group)}</h3><ul>${g.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+const mod=(t,a)=>`<div class="panel rv"><h3>${t}<small>${a.length} modules</small></h3><ol>${a.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div>`;
+$('#mods').innerHTML=mod('Program core',P.courses.core)+mod('Program elective',P.courses.elective);
+$('#certs').innerHTML=P.certs.map(c=>`<div class="badge"><i>CERT</i>${esc(c)}</div>`).join('')+P.awards.map(c=>`<div class="badge"><i class="a">WIN</i>${esc(c)}</div>`).join('');
+$('#langs').innerHTML=P.languages.map(l=>`<div class="lg"><div><span>${esc(l.name)}</span><small>${esc(l.level)}</small></div><div class="bar"><i data-p="${l.pct}"></i></div></div>`).join('');
+$('#cl2').innerHTML=`<div>✉ ${esc(P.links.email)}</div><div>☏ ${esc(P.links.phone)}</div>`;
+$('#cta2').innerHTML=`<a class="btn p" href="mailto:${esc(P.links.email)}">Email</a><a class="btn" href="tel:${esc(P.links.tel)}">Call</a><a class="btn" href="${esc(P.links.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`;
+$('#fn').textContent='© '+new Date().getFullYear()+' '+P.name;
+
+// boot
+const lines=[['[  ok  ] mounting /dev/curiosity','ok'],['[  ok  ] loading python, java, typescript','ok'],['[  ok  ] starting rag-pipeline.service','ok'],['[  ok  ] starting llm-agent.service (human-in-the-loop)','ok'],['[  ok  ] anomaly-detector: 42/42 incidents caught','ok'],['[ info ] '+P.projects.length+' projects found on github',''],['[ ready] welcome. this is '+P.name.toLowerCase(),'pk']];
+const bl=$('#bl');let bi=0,done=false;
+const SFX={on:false,ctx:null,last:0,
+init(){try{if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();if(this.ctx.state==='suspended')this.ctx.resume()}catch(e){}},
+t(f,d=.06,type='square',v=.035,f2){if(!this.on||!this.ctx)return;const c=this.ctx,o=c.createOscillator(),g=c.createGain(),n=c.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+d+.02)},
+hover(){const n=performance.now();if(n-this.last<70)return;this.last=n;this.t(2200,.025,'sine',.025)},
+click(){this.t(520,.08,'square',.03,980)},
+open(){this.t(300,.16,'triangle',.05,760)},
+close(){this.t(760,.14,'triangle',.05,300)},
+key(){this.t(1600+Math.random()*500,.015,'square',.015)},
+chime(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.t(f,.22,'sine',.05),i*90))},
+err(){this.t(220,.18,'sawtooth',.03,140)},
+set(v){this.on=v;if(v){this.init()}try{localStorage.setItem('pk-sound',v?'1':'0')}catch(e){}const b=$('#snd');b.setAttribute('aria-pressed',v);$('#sndt').textContent=v?'sound on':'sound off'}};
+$('#snd').onclick=()=>{SFX.set(!SFX.on);if(SFX.on)SFX.chime()};
+let saved=null;try{saved=localStorage.getItem('pk-sound')}catch(e){}
+function finish(withSound){if(done)return;done=true;if(withSound===true){SFX.set(true);SFX.chime()}else if(withSound===false)SFX.set(false);$('#boot').classList.add('out');setTimeout(()=>{$('#boot').style.display='none'},900);document.body.classList.add('on');startHero()}
+function bootStep(){if(done)return;if(bi<lines.length){const [t,c]=lines[bi++];bl.insertAdjacentHTML('beforeend',`<div class="${c}">${esc(t)}</div>`);setTimeout(bootStep,150)}else if(saved!==null)setTimeout(()=>finish(saved==='1'?'resume':false),400);else{$('#bch').classList.add('show');$('#ws').focus();setTimeout(()=>finish(false),9000)}}
+$('#ws').onclick=()=>finish(true);$('#wq').onclick=()=>finish(false);$('#skip').onclick=()=>finish(false);
+addEventListener('keydown',e=>{if(!done&&e.key==='Enter'&&document.activeElement?.tagName!=='BUTTON')finish(false)});
+if(saved==='1'){const resume=()=>{SFX.set(true);removeEventListener('pointerdown',resume)};addEventListener('pointerdown',resume)}
+RM?finish(false):bootStep();
+
+function startHero(){let i=0;const r=P.role;const t=()=>{$('#role').textContent=r.slice(0,++i);if(i%2)SFX.key();if(i<r.length)setTimeout(t,30)};t();
+$$('.met b').forEach(b=>{const N=+b.dataset.n,em=b.querySelector('em').outerHTML,t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/1800);b.innerHTML=Math.round(N*(1-Math.pow(1-k,4)))+em;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+
+// sparklines
+const sp=$$('.met canvas').map(c=>({c,d:Array.from({length:40},(_,i)=>.5+Math.sin(i/4)*.2+Math.random()*.15)}));
+function drawSp(){for(const s of sp){const c=s.c,r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(c.width!==W*r){c.width=W*r;c.height=H*r}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,H);s.d.push(Math.max(.1,Math.min(.95,s.d.at(-1)+(Math.random()-.5)*.18)));s.d.shift();x.beginPath();s.d.forEach((v,i)=>{const px=i/(s.d.length-1)*W,py=H-v*H;i?x.lineTo(px,py):x.moveTo(px,py)});x.strokeStyle='#ff2e7e';x.lineWidth=1.6;x.stroke();x.lineTo(W,H);x.lineTo(0,H);x.closePath();const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,46,126,.35)');g.addColorStop(1,'rgba(255,46,126,0)');x.fillStyle=g;x.fill()}}
+drawSp();if(!RM)setInterval(drawSp,600);
+// log stream + clock
+const evs=['GET /projects 200 12ms','retrieval recall=1.00','agent: awaiting human confirm','lstm-ae score=0.12 normal','deploy ok · github actions','bm25+embeddings fused','pytest 232 passed','isolation-forest refit','rca: matched runbook #7','docker compose up · 7 services'];
+const log=$('#log');function addLog(k){const ok=Math.random()>.3;const ts=new Date().toTimeString().slice(0,8);log.insertAdjacentHTML('beforeend',`<div><span class="${ok?'ok':'pk'}">${ts}</span> ${esc(evs[k??(Math.random()*evs.length|0)])}</div>`);while(log.children.length>6)log.firstChild.remove()}
+for(let i=0;i<5;i++)addLog(i);if(!RM)setInterval(addLog,1400);
+const t0=Date.now();setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#clock').textContent='uptime '+[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')},1000);
+
+// services accordion + filter
+$('#svc').addEventListener('click',e=>{const b=e.target.closest('.row>button');if(!b)return;const r=b.parentElement,o=!r.classList.contains('open');r.classList.toggle('open',o);b.setAttribute('aria-expanded',o);o?SFX.open():SFX.close()});
+$('#fb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.click();$$('#fb button').forEach(x=>x.classList.toggle('on',x===b));$$('.row').forEach(r=>r.hidden=!(b.dataset.c==='all'||r.dataset.c===b.dataset.c))});
+$('.row')?.classList.add('open');
+
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');e.target.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.p+'%');io.unobserve(e.target)}),{threshold:.12});
+$$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+// active nav
+const secs=$$('section[id]');addEventListener('scroll',()=>{let cur='';for(const s of secs)if(s.getBoundingClientRect().top<200)cur=s.id;$$('#nl a').forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+cur))},{passive:true});
+
+// palette
+const items=[...['about','roles','experience','projects','skills','courses','contact'].map(s=>({t:s[0].toUpperCase()+s.slice(1),k:'section',go:()=>location.hash=s})),...P.projects.map(p=>({t:p.name,k:'project',go:()=>{const r=document.getElementById('p-'+p.repo);r.hidden=false;r.classList.add('open');r.scrollIntoView({behavior:'smooth',block:'center'})}})),{t:'Open GitHub',k:'link',go:()=>window.open(P.links.github,'_blank')},{t:'Copy email',k:'action',go:()=>navigator.clipboard?.writeText(P.links.email).catch(()=>{})}];
+const pal=$('#pal'),pi=$('#pi'),pul=$('#pul');let sel=0,list=items;
+function rend(){const q=pi.value.toLowerCase();list=items.filter(i=>i.t.toLowerCase().includes(q));sel=Math.min(sel,list.length-1);pul.innerHTML=list.map((i,k)=>`<li class="${k===sel?'sel':''}" data-k="${k}">${esc(i.t)}<small>${i.k}</small></li>`).join('')}
+function open(){SFX.open();pal.classList.add('show');pi.value='';sel=0;rend();pi.focus()}function close(){pal.classList.remove('show')}
+$('#kb').onclick=open;pal.onclick=e=>{if(e.target===pal)close()};
+pul.onclick=e=>{const l=e.target.closest('li');if(l){list[+l.dataset.k].go();close()}};
+pi.oninput=()=>{sel=0;rend()};
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.classList.contains('show')?close():open()}else if(pal.classList.contains('show')){if(e.key==='Escape')close();if(e.key.startsWith('Arrow'))SFX.key();if(e.key==='ArrowDown'){sel=Math.min(list.length-1,sel+1);rend()}if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);rend()}if(e.key==='Enter'&&list[sel]){list[sel].go();close()}}});
+
+// terminal
+const out=$('#tout');const say=(h)=>{out.insertAdjacentHTML('beforeend',h+'\n');out.scrollTop=out.scrollHeight};
+say('<span class="ok">pavan-shell v1.0</span> · type <span class="pk">help</span>');
+const cmds={help:()=>'commands: whoami, projects, skills, courses, langs, contact, clear',whoami:()=>esc(P.name+' · '+P.role),projects:()=>P.projects.map(p=>'• '+esc(p.name)).join('\n'),skills:()=>P.skills.map(g=>esc(g.group)+': '+esc(g.items.join(', '))).join('\n'),courses:()=>'core: '+esc(P.courses.core.join(', '))+'\nelective: '+esc(P.courses.elective.join(', ')),langs:()=>P.languages.map(l=>esc(l.name+' ('+l.level+')')).join(', '),contact:()=>esc(P.links.email+' · '+P.links.phone+'\n'+P.links.linkedin),clear:()=>{out.innerHTML='';return null}};
+$('#tf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ti').value.trim().toLowerCase();$('#ti').value='';if(!v)return;say('<span class="pk">$</span> '+esc(v));const f=cmds[v];f?SFX.click():SFX.err();const r=f?f():`command not found: ${esc(v)}. try help`;if(r!==null)say(r)});
+// global sounds + extra motion
+$('#ti').addEventListener('keydown',()=>SFX.key());pi.addEventListener('keydown',e=>{if(e.key.length===1)SFX.key()});
+document.addEventListener('pointerover',e=>{const t=e.target.closest('a,button,.skg li,.tags span');if(t&&!t.contains(e.relatedTarget))SFX.hover()});
+document.addEventListener('click',e=>{if(e.target.closest('a,.btn,.kbd'))SFX.click()});
+// magnetic buttons
+$$('.btn').forEach(b=>{b.addEventListener('pointermove',e=>{if(RM||e.pointerType!=='mouse')return;const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.18}px ${(e.clientY-r.top-r.height/2)*.25}px`});b.addEventListener('pointerleave',()=>b.style.translate='')});
+// glow follower + monitor tilt
+const glow=$('#glow'),mon=$('.mon');addEventListener('pointermove',e=>{if(RM)return;glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';const r=mon.getBoundingClientRect();if(r.bottom>0&&e.clientY<r.bottom+100){const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);mon.style.transform=`perspective(1200px) rotateY(${-6+x*10}deg) rotateX(${3-y*8}deg)`}});
+mon.addEventListener('pointerleave',()=>mon.style.transform='');
+// progress bar
+const bar=$('#bar');addEventListener('scroll',()=>{bar.style.width=(scrollY/(document.documentElement.scrollHeight-innerHeight)*100)+'%'},{passive:true});
+// heading scramble on reveal
+const CH='01<>/{}#=+*';
+const io3=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||RM)return;io3.unobserve(e.target);const el=e.target,t=el.textContent;let f=0;const run=()=>{el.textContent=t.split('').map((c,i)=>c===' '?' ':(f>i*2+4?c:CH[Math.random()*CH.length|0])).join('');if(f++<t.length*2+6){requestAnimationFrame(run);if(f%4===0)SFX.key()}else el.textContent=t};run()}),{threshold:.6});
+$$('.sh h2').forEach(h=>io3.observe(h));
+// skill chip stagger
+$$('.skg li').forEach((li,i)=>li.style.transitionDelay=(i%12)*40+'ms');
+// id badge: tilt toward pointer, reveal scan
+const idc=$('#idc');
+idc.addEventListener('pointermove',e=>{if(RM)return;idc.classList.add('hold');const r=idc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;idc.style.transform=`rotateY(${x*18}deg) rotateX(${-y*14}deg)`});
+idc.addEventListener('pointerleave',()=>{idc.classList.remove('hold');idc.style.transform=''});
+const io4=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>{idc.classList.add('in');SFX.t(880,.12,'sine',.03,1320);setTimeout(()=>SFX.chime(),1600)},400);io4.unobserve(idc)}}),{threshold:.4});io4.observe(idc);
+// background: drifting tech icons + packets on the grid
+{
+const cv=$('#bgfx'),x=cv.getContext('2d');let W,H,dpr;
+const PATHS={wifi:'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',phone:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',laptop:'M4 5h16v10H4zM2 19h20',cloud:'M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z',db:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',code:'M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16',term:'M3 4h18v16H3zM7 9l3 3-3 3M12 15h5',chip:'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4',git:'M6 3v12M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0M18 9c0 5-6 5-9 7',gear:'M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',signal:'M4 20v-3M9 20v-7M14 20v-11M19 20V4',lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',bug:'M8 9h8v7a4 4 0 0 1-8 0zM9 9a3 3 0 0 1 6 0M4 13h4M16 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2',net:'M5 6a1.5 1.5 0 1 1 0 .01M5 18a1.5 1.5 0 1 1 0 .01M19 12a1.5 1.5 0 1 1 0 .01M12 6a1.5 1.5 0 1 1 0 .01M12 18a1.5 1.5 0 1 1 0 .01M6 6h5M6 18h5M6 6l5 12M6 18l5-12M13 6l5 6M13 18l5-6',mail:'M3 5h18v14H3zM3 6l9 7 9-7',brace:'M8 4c-2 0-2 1-2 3v2c0 1-1 2-2 3 1 1 2 2 2 3v2c0 2 0 3 2 3M16 4c2 0 2 1 2 3v2c0 1 1 2 2 3-1 1-2 2-2 3v2c0 2 0 3-2 3',server:'M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01',battery:'M2 8h17v8H2zM22 11v2M5 11h6v2H5z'};
+const P2={};for(const k in PATHS)P2[k]=new Path2D(PATHS[k]);
+const keys=Object.keys(P2),TXT=['</>','{ }','01','AI','SQL','API','=>','def','RAG','git push','200 OK','LLM','async','[ ]','npm run','pytest ✓'];
+let items=[],packets=[],mx=-999,my=-999;
+function mk(init){const t=Math.random()<.28,dir=Math.random()<.7?1:-1;return{t:t?TXT[Math.random()*TXT.length|0]:null,k:keys[Math.random()*keys.length|0],x:Math.random()*W,y:init?Math.random()*H:(dir>0?-40:H+40),s:t?1:(.9+Math.random()*1.3),vy:dir*(.15+Math.random()*.45),vx:(Math.random()-.5)*.2,r:Math.random()*6.28,vr:(Math.random()-.5)*.006,a:.11+Math.random()*.14,pink:Math.random()<.18,ox:0,oy:0,ph:Math.random()*6.28}}
+function size(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const n=Math.round(Math.min(46,W*H/26000));items=Array.from({length:n},()=>mk(true))}
+size();addEventListener('resize',size);
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+const G=56;function spawnPacket(){const hz=Math.random()<.5;packets.push(hz?{hz,p:-20,l:Math.round(Math.random()*H/G)*G,v:2+Math.random()*3,dir:1}:{hz,p:-20,l:Math.round(Math.random()*W/G)*G,v:2+Math.random()*3,dir:1})}
+let lastY=scrollY,run=true;document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run)requestAnimationFrame(f)});
+function draw(it){x.save();x.translate(it.x+it.ox,it.y+it.oy);x.rotate(it.t?Math.sin(it.ph)*.15:it.r);const near=Math.hypot(mx-it.x,my-it.y)<140;const a=near?Math.min(.55,it.a*3):it.a;
+if(it.t){x.font='500 13px "IBM Plex Mono",monospace';x.fillStyle=it.pink?`rgba(255,46,126,${a*1.4})`:`rgba(6,34,46,${a})`;x.textAlign='center';x.fillText(it.t,0,0)}
+else{x.scale(it.s,it.s);x.translate(-12,-12);x.lineWidth=1.6/it.s*1.1;x.lineCap='round';x.lineJoin='round';x.strokeStyle=it.pink?`rgba(255,46,126,${a*1.5})`:`rgba(6,34,46,${a})`;x.stroke(P2[it.k])}x.restore()}
+function f(){if(!run)return;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const dy=scrollY-lastY;lastY=scrollY;
+for(let i=0;i<items.length;i++){const it=items[i];it.y+=it.vy-dy*.15*it.s;it.x+=it.vx;it.r+=it.vr;it.ph+=.02;
+const ddx=it.x-mx,ddy=it.y-my,d=Math.hypot(ddx,ddy);if(d<140){it.ox+=(ddx/d*(140-d)*.35-it.ox)*.1;it.oy+=(ddy/d*(140-d)*.35-it.oy)*.1}else{it.ox*=.92;it.oy*=.92}
+if(it.y>H+60||it.y<-60||it.x<-60||it.x>W+60)items[i]=mk(false);draw(it)}
+if(Math.random()<.035&&packets.length<7)spawnPacket();
+packets=packets.filter(p=>{p.p+=p.v;const max=p.hz?W:H;if(p.p>max+40)return false;const px=p.hz?p.p:p.l,py=p.hz?p.l:p.p;const g=p.hz?x.createLinearGradient(px-70,0,px,0):x.createLinearGradient(0,py-70,0,py);g.addColorStop(0,'rgba(255,46,126,0)');g.addColorStop(1,'rgba(255,46,126,.55)');x.strokeStyle=g;x.lineWidth=2;x.beginPath();p.hz?(x.moveTo(px-70,py),x.lineTo(px,py)):(x.moveTo(px,py-70),x.lineTo(px,py));x.stroke();x.fillStyle='#ff2e7e';x.beginPath();x.arc(px,py,2.6,0,7);x.fill();return true});
+if(!RM)requestAnimationFrame(f)}
+f();
+}
+}
+</script>
+</body>
+</html>
